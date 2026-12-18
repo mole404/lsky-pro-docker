@@ -213,6 +213,6 @@ return [
     |
     */
 
-    'version' => '3.7.6',
+    'version' => '3.7.7',
     'author'  => 'Mole404 & DeepSeek & Claude',
 ];
