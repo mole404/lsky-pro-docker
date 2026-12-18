@@ -9,7 +9,15 @@
 ---
 
 **本仓库镜像地址：`ghcr.io/mole404/lsky-pro-docker:latest`**  
-**最新版 `3.7.6`**  
+**最新版 `3.7.7`**  
+
+<details>
+<summary>📢 <b>3.7.7 安全更新 (2026-12-18)</b></summary>
+  
+### 更新内容：
+**更新依赖版本**：更新 PHP 版本至 8.3.38，修复 15 个 CVE。旧版 Apache 也有漏洞虽然并不影响本项目但也顺手更新到 2.4.72 了。
+
+</details>
 
 <details>
 <summary>📢 <b>3.7.6 安全更新 (2026-11-20)</b></summary>
