@@ -154,3 +154,150 @@ reason = "同上：dev-only；测试不建立 WebSocket 连接"
 id = "GHSA-qrxm-fqhp-jwvm"        # undici：TLS 1.2 重协商崩溃
 ignoreUntil = 2027-06-30
 reason = "同上：dev-only；测试不发起 TLS 连接"
+
+# -----------------------------------------------------------------------------
+# 8) 2026-12-18 新增命中（公告库新收录，与本次基镜像升级无关）
+#    · 2026-12-03/04 Laravel 安全批次：20 条 laravel/framework 公告，9.x(EOL) 无补丁，
+#      修复只在 12.x / 13.x。逐条核过「功能在不在 9.52.22 / 利用前提成不成立」：
+#      多数在 9.x 根本不走那条路径（详见各条 reason）；GHSA-8h64（TrimStrings 的
+#      TransformsRequest 超长 key 致 CPU 爆炸）在 9.x 确实存在，属未鉴权 DoS，接受为残余。
+#    · 2026-12-10 nesbot/carbon 2 条（修复只在 3.15.2）—— 全仓未调用 isoFormat /
+#      translatedFormat / CarbonInterval::fromString ⇒ 零暴露。
+#    · 2026-12-01 Symfony 2 条（6.4.50 已修，本轮只换基镜像不动 composer.lock）——
+#      Laravel 9 无 FragmentListener（无 Twig 内联片段）、全仓路由无 ->domain() ⇒ 零暴露。
+#    · 2026-12-15 node-semver 1 条 —— 仅 test/package-lock.json 的 dev 传递依赖，不进镜像。
+# -----------------------------------------------------------------------------
+[[IgnoredVulns]]
+id = "GHSA-559m-v249-7qw2"        # Laravel：TrustProxies Forge/Vapor 自动探测致 IP 伪造
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；app/Http/Middleware/TrustProxies.php 显式列出私有网段（非自动探测、也非 *）⇒ 不走该分支"
+
+[[IgnoredVulns]]
+id = "GHSA-5xc4-gpwg-p8wq"        # Laravel：Blade 缓存下 Markdown 安全编码被绕过
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓无 Markdown 邮件/通知（app/Mail 只用 view 模板），无 withSecuredEncoding 调用"
+
+[[IgnoredVulns]]
+id = "GHSA-6pxv-c29g-cc5h"        # Laravel：Eloquent 批量赋值守卫规范化绕过
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全部模型用 $fillable 白名单、无 $guarded 黑名单 ⇒ 无该绕过面"
+
+[[IgnoredVulns]]
+id = "GHSA-6rv8-qj5v-p8ch"        # Laravel：临时签名 URL 过期绕过（数字键参数未编码）
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓无 temporarySignedRoute / signedRoute / signed 中间件（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-8h64-cpq2-9h2g"        # Laravel：伪造 JSON 请求体致 CPU/内存耗尽（TransformsRequest）
+ignoreUntil = 2027-03-31
+reason = "9.x(EOL) 无补丁；TrimStrings 全局启用 ⇒ 该未鉴权 DoS 面确实存在（超长 key + 大数组 O(n^2)），接受为残余风险"
+
+[[IgnoredVulns]]
+id = "GHSA-9966-43cq-4mpr"        # Laravel：动态组件绑定属性未转义 XSS
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓无 <x-dynamic-component>（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-c25c-x5r7-2v5m"        # Laravel：数值校验极端指数输入耗尽资源
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓无 multiple_of 及与字段比较的 gt/gte/lt/lte 规则（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-cgwv-q695-mj8g"        # Laravel：JsonSchema $ref 链解析 DoS
+ignoreUntil = 2027-06-30
+reason = "9.x 无 Illuminate\\\\JsonSchema（该组件 11.x 才引入），线上 vendor 亦无此目录 ⇒ 零暴露；9.x(EOL) 无补丁"
+
+[[IgnoredVulns]]
+id = "GHSA-ch34-gjmh-c4hp"        # Laravel：Rule::exists/unique where() 值被当成保留谓词
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓无 Rule::exists / Rule::unique / 链式 where()（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-cq3g-fj94-c8p3"        # Laravel：空字符串数组键跳过通配校验
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；请求校验中没有 .* 通配规则（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-cvfq-f547-rv2g"        # Laravel：email 规则超长 Unicode 域名 DoS
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；镜像未装 intl 扩展（php -m 无 intl ⇒ 公告所述 IDN 转换路径不成立）"
+
+[[IgnoredVulns]]
+id = "GHSA-f3ph-5p6j-34xr"        # Laravel：嵌套 sometimes 遇 __missing__ 被跳过
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓校验规则无 sometimes（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-gvpq-g4gw-8p4x"        # Laravel：Storage 临时签名 URL 读写模式混淆
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓无 Storage::temporaryUrl 及签名存储 URL 路由（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-h2hg-mfj4-rg7q"        # Laravel：in 规则非严格比较绕过
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；in: 只在后台管理请求使用（GroupRequest / UserRequest，需管理员会话），且仅用于状态与选项开关"
+
+[[IgnoredVulns]]
+id = "GHSA-h84h-g58v-xg2h"        # Laravel：decimal 规则正则回溯 DoS
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓校验规则无 decimal（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-hmj2-jgmw-v4m4"        # Laravel：PostgreSQL JSON 路径 SQL 注入
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；本站数据库是 SQLite（非 PostgreSQL）⇒ 不适用"
+
+[[IgnoredVulns]]
+id = "GHSA-hv67-wfqj-w9xv"        # Laravel：组件属性包 Stringable 未转义 XSS
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓无 Str::of / Stringable 传入组件属性（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-hxc4-wvjf-r59p"        # Laravel：空文本字段遮住同名上传文件绕过校验
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；9.52.22 的 Request::all() 为 array_replace_recursive(input, files)（文件覆盖输入）⇒ 空字段遮不住上传"
+
+[[IgnoredVulns]]
+id = "GHSA-v5ch-g375-82r6"        # Laravel：临时签名 URL 过期绕过（max_input_vars 丢弃 expires）
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；全仓无签名 URL 生成/校验（同 GHSA-6rv8）"
+
+[[IgnoredVulns]]
+id = "GHSA-vfxr-r8f8-gfmp"        # Laravel：Sanctum 守卫在预加载关联里解析出最低 ID 用户
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；with() 闭包里只有 withSum 与筛选条件，无鉴权守卫调用"
+
+[[IgnoredVulns]]
+id = "GHSA-ww2c-pqp9-rvrq"        # Laravel：broadcasting JSONP 回调泄露鉴权 token
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；未使用 broadcasting（无 pusher / reverb 配置与路由）"
+
+[[IgnoredVulns]]
+id = "GHSA-wwq3-m3j5-wv66"        # Laravel：exists 规则整数/布尔绕过（MySQL/MariaDB）
+ignoreUntil = 2027-06-30
+reason = "9.x(EOL) 无补丁；本站数据库是 SQLite（公告明示仅 MySQL/MariaDB 受影响）"
+
+[[IgnoredVulns]]
+id = "GHSA-2v85-79j8-g549"        # Carbon：isoFormat / translatedFormat 二次复杂度
+ignoreUntil = 2027-06-30
+reason = "nesbot/carbon 2.x 最新即 2.73.0（修复只在 3.15.2）；全仓无 isoFormat / translatedFormat 调用（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-5m4p-gmwq-gpww"        # Carbon：CarbonInterval::fromString 二次复杂度
+ignoreUntil = 2027-06-30
+reason = "同上：修复只在 3.15.2；全仓无 CarbonInterval::fromString / parseFromLocale 调用（grep 0 处）"
+
+[[IgnoredVulns]]
+id = "GHSA-wg5q-m2ww-f3c9"        # Symfony HttpKernel：内联片段让未受信转发头决定 URL 主机
+ignoreUntil = 2027-06-30
+reason = "6.4.50 已修，本轮只换基镜像不动 composer.lock；Laravel 9 无 Symfony FragmentListener / 内联片段（vendor 无此类、无 Twig）⇒ 零暴露"
+
+[[IgnoredVulns]]
+id = "GHSA-xqw3-x93m-887x"        # Symfony Routing：主机占位符可吃掉路径开头绕过路径鉴权
+ignoreUntil = 2027-06-30
+reason = "6.4.50 已修，本轮不动 composer.lock；全仓路由无 ->domain() 主机占位（grep 0 处）⇒ 零暴露"
+
+[[IgnoredVulns]]
+id = "GHSA-rfgr-cjwv-66j6"        # node-semver：区间解析 ReDoS
+ignoreUntil = 2027-06-30
+reason = "test/package-lock.json 的 dev 传递依赖，不进镜像；测试不解析不可信版本区间"
